@@ -36,6 +36,7 @@ module.exports = async (req, res) => {
     if (path === '/') return send(res, 200, P.playerPage(), undefined, setPid);
     if (path === '/api/state') return json(res, await G.playerView(pid), 200, setPid);
     if (path === '/api/join' && method === 'POST') { const b = parseJson(await body(req)); return json(res, await G.join(pid, b.name, b.dept), 200, setPid); }
+    if (path === '/api/leave' && method === 'POST') return json(res, await G.leave(pid), 200, setPid);
     if (path === '/api/answer' && method === 'POST') { const b = parseJson(await body(req)); return json(res, await G.answer(pid, b.qi, b.v), 200, setPid); }
 
     /* ---------- Вход ведущего ---------- */

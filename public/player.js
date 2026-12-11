@@ -27,7 +27,7 @@ async function poll() {
   const d = await api("state"); if (!d || d.error) return;
   skew = d.now - Date.now(); S = d;
   const key = d.sess + ":" + d.phase + ":" + d.qi; if (key !== lastKey) { lastKey = key; sel = {}; }
-  if (!d.joined && d.sess && d.phase !== "none" && myName && myDept && poll.tried !== d.sess) { poll.tried = d.sess; await join(true); return; }
+  if (!d.joined && d.sess && d.phase !== "none" && myName && myDept && poll.tried !== d.sess && poll.tried !== "left:" + d.sess) { poll.tried = d.sess; await join(true); return; }
   render();
 }
 async function join(silent) {
@@ -50,7 +50,7 @@ function render(force) {
     <button class="btn" id="join">Играть</button>${open ? "" : '<p class="small" style="text-align:center">Ведущий ещё не открыл игру. Заполните поля — войдёте, как только он её откроет.</p>'}</div>`;
   } else {
     const m = d.me;
-    top = `<div class="topbar">${LOGO}<span style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill">${esc(m.dept)}</span><span class="pill">★ <b>${m.tot}</b></span>${m.streak >= 2 ? `<span class="pill">🔥 ${m.streak}</span>` : ""}</span></div>`;
+    top = `<div class="topbar">${LOGO}<span style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill">${esc(m.dept)}</span><span class="pill">★ <b>${m.tot}</b></span>${m.streak >= 2 ? `<span class="pill">🔥 ${m.streak}</span>` : ""}<button class="pill" id="leave" style="cursor:pointer" aria-label="Выйти из игры">Выйти</button></span></div>`;
     const qn = d.n ? `<span class="small">Вопрос ${d.qi + 1} из ${d.n}</span>` : "";
     if (d.phase === "lobby") body = `<div class="card ph state"><div class="ic">✓</div><h2>Вы в игре, ${esc(m.name.split(" ")[0])}!</h2><p class="small">Уже подключились: <b style="color:var(--gold)">${d.players}</b>. Смотрите на большой экран — игра скоро начнётся.</p><p class="small">Не выключайте экран телефона.</p></div>`;
     else if (d.phase === "question" && t < d.starts) body = `<div class="ph state"><p class="small">Вопрос ${d.qi + 1} из ${d.n}</p><h2>Приготовьтесь!</h2><div class="cd" id="cd">${Math.ceil((d.starts - t) / 1000)}</div></div>`;
@@ -93,6 +93,17 @@ function render(force) {
   app.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { sel.o = [...(sel.o || []), +b.dataset.c]; render(true); });
   app.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { sel.o.splice(+b.dataset.r, 1); render(true); });
   const so = $("sendOrd"); if (so) so.onclick = () => answer(sel.o.slice());
+  const lv = $("leave"); if (lv) lv.onclick = () => {
+    if (!lv.dataset.sure) { lv.dataset.sure = "1"; lv.textContent = "Точно выйти?"; lv.style.background = "var(--bad)"; setTimeout(() => { if (lv.isConnected && lv.dataset.sure) { delete lv.dataset.sure; lv.textContent = "Выйти"; lv.style.background = ""; } }, 4000); return; }
+    leave();
+  };
+}
+async function leave() {
+  busy = true; const r = await api("leave", {}); busy = false;
+  if (!r || !r.ok) { toast("Не удалось выйти. Проверьте связь."); return; }
+  poll.tried = S && S.sess ? "left:" + S.sess : poll.tried; // не входить снова автоматически
+  toast("Вы вышли из игры. Можно войти снова под другим именем или отделом.");
+  lastSig = ""; poll();
 }
 function tick() {
   if (!S || S.phase !== "question") return;
