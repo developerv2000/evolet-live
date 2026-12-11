@@ -30,7 +30,7 @@ function collect() {
 function render() {
   const depOpts = v => `<option value="">— не выбран —</option>` + Object.keys(DEPS).map(d => `<option ${d === v ? "selected" : ""}>${esc(d)}</option>`).join("");
   $("list").innerHTML = Q.map((q, i) => `<div class="qcard" data-i="${i}" data-type="${q.type}">
-   <div class="qhead"><span class="qnum">${i + 1}. ${esc(TYPES[q.type])}</span><span style="display:flex;gap:6px;flex-wrap:wrap">
+   <div class="qhead2"><span class="qnum">${i + 1}. ${esc(TYPES[q.type])}</span><span style="display:flex;gap:6px;flex-wrap:wrap">
      <button class="btn ghost sm" data-up="${i}" ${i ? "" : "disabled"} aria-label="Выше">↑</button><button class="btn ghost sm" data-dn="${i}" ${i < Q.length - 1 ? "" : "disabled"} aria-label="Ниже">↓</button><button class="btn red sm" data-del="${i}">Удалить</button></span></div>
    <label class="field">Текст вопроса<textarea data-f="q" maxlength="300">${esc(q.q)}</textarea></label>
    ${q.type === "ch" ? `<div class="field">Варианты — отметьте верный<div class="grid2">${q.opts.map((o, j) => `<div class="optrow"><input type="radio" name="a${i}" value="${j}" ${q.answer === j ? "checked" : ""} aria-label="Верный вариант ${j + 1}"><input data-o="${j}" value="${esc(o)}" maxlength="120" placeholder="Вариант ${j + 1}"></div>`).join("")}</div></div>
