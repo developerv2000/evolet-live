@@ -37,7 +37,7 @@ function render() {
      <div class="row" style="display:flex;gap:8px;flex-wrap:wrap">${q.opts.length < 4 ? `<button class="btn ghost sm" data-addo="${i}">+ вариант</button>` : ""}${q.opts.length > 2 ? `<button class="btn ghost sm" data-delo="${i}">− последний вариант</button>` : ""}</div>` : ""}
    ${q.type === "ord" ? `<div class="field">Этапы в правильном порядке (игрокам они покажутся перемешанными)<div class="olist">${q.opts.map((o, j) => `<div class="optrow"><span class="qnum" style="font-size:16px;width:24px">${j + 1}</span><input data-o="${j}" value="${esc(o)}" maxlength="120" placeholder="Этап ${j + 1}"></div>`).join("")}</div></div>
      <div style="display:flex;gap:8px;flex-wrap:wrap">${q.opts.length < 7 ? `<button class="btn ghost sm" data-addo="${i}">+ этап</button>` : ""}${q.opts.length > 3 ? `<button class="btn ghost sm" data-delo="${i}">− последний этап</button>` : ""}</div>` : ""}
-   ${q.type === "poll" ? `<p class="small">Игроки выбирают один из 13 отделов. Баллы за голосование не начисляются.</p>` : ""}
+   ${q.type === "poll" ? `<p class="small">Игроки выбирают один из отделов. Баллы за голосование не начисляются.</p>` : ""}
    <div class="grid2"><label class="field">Время на ответ, сек<input data-f="lim" type="number" min="5" max="120" value="${q.lim}"></label>
    ${q.type !== "poll" ? `<label class="field">Отдел вопроса (бонус «Чужое поле» ×2 другим отделам)<select data-f="dep">${depOpts(q.dep)}</select></label>` : ""}</div>
    ${q.type !== "poll" ? `<label class="field">Пояснение после ответа (необязательно)<textarea data-f="fact" maxlength="400">${esc(q.fact)}</textarea></label>` : ""}

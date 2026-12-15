@@ -72,7 +72,7 @@ module.exports = async (req, res) => {
         catch (e) { return json(res, { ok: false, msg: e.message }); }
       }
       if (a === 'preset' && method === 'POST') {
-        const list = b.name === 'full' ? G.FULL : b.name === 'test' ? G.TEST : null;
+        const list = b.name === 'full' ? G.FULL : b.name === 'people' ? G.PEOPLE : b.name === 'test' ? G.TEST : null;
         if (!list) return json(res, { ok: false, msg: 'Неизвестный набор' });
         return json(res, { ok: true, count: await G.saveQuestions(list) });
       }
