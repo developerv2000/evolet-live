@@ -6,7 +6,7 @@ const SH = ["▲", "◆", "●", "■"];
 const CSRF = document.body.dataset.csrf;
 const LOGO = '<div class="logo"><i><b></b><b></b><b></b><b></b></i>Evolet <em>Live</em></div>';
 function toast(t) { const e = document.createElement("div"); e.className = "toast"; e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 3000); }
-let S = null, skew = 0, lastSig = "", busy = false, lastPhase = "", lastTickSec = -1;
+let S = null, skew = 0, lastSig = "", busy = false, lastPhase = "", lastTickSec = -1, finishSure = 0;
 let sound = true; try { sound = localStorage.getItem("evlive-sound") !== "0"; } catch (e) {}
 const now = () => Date.now() + skew;
 const JOIN_URL = location.origin + "/";
@@ -32,9 +32,9 @@ const ring = (left, lim, sz) => { const p = Math.max(0, Math.min(1, left / lim))
 const dots = d => d.n ? `<div class="dots" aria-label="Вопрос ${d.qi + 1} из ${d.n}">${Array.from({ length: d.n }, (_, i) => `<i class="${i < d.qi || d.phase === "end" ? "done" : i === d.qi && d.phase !== "lobby" ? "cur" : ""}"></i>`).join("")}</div>` : "";
 
 function render() {
-  const d = S, sig = JSON.stringify({ ...d, now: 0 }); if (sig === lastSig) return; lastSig = sig;
+  const d = S, sig = JSON.stringify({ ...d, now: 0, fs: Date.now() < finishSure }); if (sig === lastSig) return; lastSig = sig;
   if (d.phase !== lastPhase) { if (d.phase === "reveal") sReveal(); lastPhase = d.phase; }
-  const head = `<div class="hbar">${LOGO}${dots(d)}<div class="tools"><button class="btn ghost sm icon" id="snd" title="Звук" aria-label="Звук">${sound ? "🔊" : "🔇"}</button><button class="btn ghost sm icon" id="fs" title="Полный экран (F)" aria-label="Полный экран">⛶</button><a class="btn ghost sm" href="/host/questions">Вопросы</a><form method="post" action="/host/logout" style="margin:0"><input type="hidden" name="csrf" value="${esc(CSRF)}"><button class="btn ghost sm">Выйти</button></form></div></div>`;
+  const head = `<div class="hbar">${LOGO}${dots(d)}<div class="tools"><button class="btn ghost sm icon" id="snd" title="Звук" aria-label="Звук">${sound ? "🔊" : "🔇"}</button><button class="btn ghost sm icon" id="fs" title="Полный экран (F)" aria-label="Полный экран">⛶</button>${["question", "reveal", "board"].includes(d.phase) ? `<button class="btn ghost sm" id="finish"${Date.now() < finishSure ? ' style="border-color:var(--gold);color:var(--gold)"' : ""}>${Date.now() < finishSure ? "Завершить игру? Нажмите ещё раз" : "Завершить игру"}</button>` : ""}<a class="btn ghost sm" href="/host/questions">Вопросы</a><form method="post" action="/host/logout" style="margin:0"><input type="hidden" name="csrf" value="${esc(CSRF)}"><button class="btn ghost sm">Выйти</button></form></div></div>`;
   let body = "";
   if (d.phase === "none") body = `<div class="hs"><div class="card rise" style="max-width:760px"><h1 style="font-size:clamp(30px,4vw,52px)">Готовы к эфиру?</h1><p class="small" style="font-size:18px;margin:14px 0 22px">В игре <b style="color:var(--gold)">${d.qcount}</b> вопросов. Нажмите «Создать игру» — на экране появятся ссылка и QR-код для телефонов. Вопросы можно изменить в разделе «Вопросы».</p><button class="btn" data-a="new" data-main>Создать игру <span class="kbd">Пробел</span></button></div>
     <div class="card" style="max-width:760px"><h3 style="font-size:18px;margin-bottom:8px">Подсказки ведущему</h3><p class="small" style="font-size:16px">Пробел или → — следующий шаг · F — полный экран · звук включается после первого нажатия на экран. Вопрос закрывается сам, когда вышло время или ответили все.</p></div></div>`;
@@ -72,6 +72,10 @@ function render() {
   $("app").querySelectorAll("[data-a]").forEach(b => b.onclick = () => act(b.dataset.a));
   $("snd").onclick = () => { sound = !sound; try { localStorage.setItem("evlive-sound", sound ? "1" : "0"); } catch (e) {} lastSig = ""; render(); };
   $("fs").onclick = toggleFs;
+  if ($("finish")) $("finish").onclick = () => {
+    if (Date.now() >= finishSure) { finishSure = Date.now() + 4000; lastSig = ""; render(); setTimeout(() => { lastSig = ""; render(); }, 4100); return; }
+    finishSure = 0; act("finish");
+  };
   if (d.phase === "lobby" && window.qrcode && $("qr")) { try { const qr = qrcode(0, "M"); qr.addData(JOIN_URL); qr.make(); $("qr").innerHTML = qr.createSvgTag({ cellSize: 7, margin: 0, scalable: true }); const sv = $("qr").firstElementChild; sv.setAttribute("width", "240"); sv.setAttribute("height", "240"); } catch (e) {} }
   tick();
 }
